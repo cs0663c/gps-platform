@@ -1,0 +1,63 @@
+version: "3.9"
+
+# Production deployment using pre-built ghcr.io images.
+# Replace YOUR_USERNAME or set GHCR_USERNAME env variable.
+#
+# Usage:
+#   export GHCR_USERNAME=yourgithub
+#   docker compose -f docker-compose.prod.yml up -d
+
+services:
+  db:
+    image: postgis/postgis:15-3.3
+    environment:
+      POSTGRES_DB: gps_platform
+      POSTGRES_USER: gps
+      POSTGRES_PASSWORD: gps123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gps -d gps_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/${GHCR_USERNAME:-yourusername}/gps-backend:latest
+    ports:
+      - "8000:8000"
+      - "8800:8800"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gps:gps123@db:5432/gps_platform
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/${GHCR_USERNAME:-yourusername}/gps-frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
