@@ -34,7 +34,7 @@ services:
       platforms:
         - linux/amd64
         - linux/arm64
-    image: gps-backend:local
+    image: ghcr.io/cs0663c/gps-backend:latest
     ports:
       - "8000:8000"
       - "8800:8800"
@@ -57,7 +57,7 @@ services:
       platforms:
         - linux/amd64
         - linux/arm64
-    image: gps-frontend:local
+    image: ghcr.io/cs0663c/gps-frontend:latest
     ports:
       - "80:80"
     depends_on:

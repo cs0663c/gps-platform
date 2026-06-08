@@ -1,10 +1,7 @@
 version: "3.9"
 
-# Production deployment using pre-built ghcr.io images.
-# Replace YOUR_USERNAME or set GHCR_USERNAME env variable.
-#
+# Production deployment using pre-built ghcr.io images (amd64 + arm64).
 # Usage:
-#   export GHCR_USERNAME=yourgithub
 #   docker compose -f docker-compose.prod.yml up -d
 
 services:
@@ -34,7 +31,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: ghcr.io/${GHCR_USERNAME:-yourusername}/gps-backend:latest
+    image: ghcr.io/cs0663c/gps-backend:latest
     ports:
       - "8000:8000"
       - "8800:8800"
@@ -52,7 +49,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/${GHCR_USERNAME:-yourusername}/gps-frontend:latest
+    image: ghcr.io/cs0663c/gps-frontend:latest
     ports:
       - "80:80"
     depends_on:
